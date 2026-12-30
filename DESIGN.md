@@ -43,3 +43,13 @@ The [shadcn directory](https://ui.shadcn.com/docs/directory) linked to a [regist
 Only palette CSS changes in this review. No new chart engine, package, paid block or analytics connection. Both themes share coral control fills and the same slate, amber, violet and mint hue angles. Lightness adjusts for legibility. The demo status chart counts sample releases and the campaign panel excludes them. Unknown totals remain dashes.
 
 Chromium checks covered 320, 360, 390, 430, 768 and 1440 pixels. Paired captures at 390 and 1440 show Releases and Insights. Across canvas, card, raised and hover colors, the minimum measured status text contrast was 5.35:1 in light mode and 6.41:1 in dark mode. Primary text on coral measured 8.00:1 in both. These are token pair measurements, not a claim of full WCAG conformance.
+
+## Status chart review
+
+[PieChart and PieSlice](https://bklit.com/docs/components/pie-chart) render a single donut by default. The four statuses partition the library, so each slice is a share of the center total. Zero counts remain in the text legend. Empty libraries show a prompt without a chart. The [multi-ring progress component](https://bklit.com/docs/components/ring-chart) would require separate goals. No such goals exist here.
+
+[BarChart and Bar](https://bklit.com/docs/components/bar-chart) use horizontal orientation for direct comparison on one baseline. Full status names and exact values fit beside the marks. The lollipop variant would add another mark and a similar comparison mode. Both selected views use the same library-wide counts, independent of list filters. Marketing figures remain separate. They are snapshots, so neither view implies a trend.
+
+The native Chart type selector supports arrow keys and shares the selection across Releases and Insights. The browser remembers it under `release-desk.chart` when storage is available. The app respects reduced motion and keeps the text counts available without hover. Review covered desktop and narrow mobile screenshots, zero and missing campaign values, changes of chart type, reload and chart placement next to the legend.
+
+Source additions are the required files from the MIT [Bklit pie registry](https://bklit.com/r/pie-chart.json), checksum `8bddeae0c3091c6f3b9962e411a6c41adb77558a1def1cae8353a3533be85255` (SHA-256). They share the existing accessibility, D3 and Motion modules. See `licenses/bklit.txt`. No new package or chart engine was added.

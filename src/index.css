@@ -65,7 +65,7 @@
   --accent: oklch(46% 0.15 var(--coral));
   --draft: oklch(49% 0.06 var(--slate));
   --production: oklch(48% 0.117 var(--amber));
-  --scheduled: oklch(49% 0.20 var(--violet));
+  --scheduled: oklch(49% 0.2 var(--violet));
   --released: oklch(46% 0.11 var(--mint));
   --error: #b92727;
   --shadow: 0 14px 40px #603d2520;
@@ -784,8 +784,7 @@ textarea::placeholder {
 .release-list,
 .right-rail section,
 .workspace > section:not(.release-section),
-.mobile-overviews section,
-.insight-summary {
+.mobile-overviews section {
   background: var(--surface);
   border: 1px solid var(--line);
   border-radius: 16px;
@@ -851,13 +850,11 @@ textarea::placeholder {
 }
 .right-rail section,
 .workspace > section:not(.release-section),
-.mobile-overviews section,
-.insight-summary {
+.mobile-overviews section {
   padding: 20px;
   margin-bottom: 20px;
 }
-.workspace > section:not(.release-section),
-.insight-summary {
+.workspace > section:not(.release-section) {
   margin-top: 20px;
 }
 .right-rail h2,
@@ -882,22 +879,98 @@ textarea::placeholder {
 .alert-panel small {
   color: var(--production);
 }
-.status-graph {
-  height: 156px;
-  margin: 12px 0;
+.chart-picker {
+  position: relative;
+  display: flex;
+  align-items: center;
 }
-.workspace > .status-card .status-graph {
-  height: 240px;
+.chart-picker select {
+  appearance: none;
+  height: 48px;
+  padding: 0 30px 0 12px;
+  border-radius: 9px;
+  font-weight: 700;
+  background: var(--surface);
+  color: var(--ink);
+  cursor: pointer;
 }
-.status-graph svg text {
-  fill: var(--muted) !important;
+.chart-picker select:hover {
+  background: var(--surface-hover);
+}
+.chart-picker svg {
+  position: absolute;
+  right: 8px;
+  pointer-events: none;
+}
+.status-card .section-heading {
+  margin: -8px 0 10px;
+}
+.distribution {
+  position: relative;
+  font-variant-numeric: tabular-nums;
+}
+.chart-ring .status-graph {
+  width: 164px;
+  height: 164px;
+  position: relative;
+  margin: 0 auto 12px;
+}
+.ring-total {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  display: grid;
+  place-content: center;
+  text-align: center;
+  color: var(--muted);
+  font-size: 14px;
+}
+.ring-total strong {
+  font-size: 36px;
+  font-weight: 780;
+  color: var(--ink);
+  line-height: 1.15;
+  letter-spacing: -1px;
 }
 .legend li {
-  padding: 6px 0;
+  min-height: 36px;
+  color: var(--ink);
 }
 .legend strong {
-  color: var(--ink);
   margin-left: auto;
+  font-weight: 750;
+}
+.chart-bars .legend li {
+  height: 40px;
+  pointer-events: none;
+}
+.chart-bars .status-graph {
+  position: absolute;
+  left: 7.4rem;
+  right: 3rem;
+  top: 0;
+  height: 160px;
+}
+@media (min-width: 600px) {
+  .workspace .chart-ring {
+    max-width: 620px;
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: minmax(185px, 2fr) 3fr;
+    align-items: center;
+    gap: 24px;
+  }
+  .workspace .chart-ring .status-graph {
+    margin: 0 auto;
+  }
+  .workspace .chart-ring .legend li {
+    min-height: 40px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .status-graph {
+    animation: arrive 0.18s ease-out;
+  }
 }
 .marketing-numbers,
 .insight-summary {
@@ -917,10 +990,29 @@ textarea::placeholder {
 .insight-summary {
   grid-template-columns: repeat(3, 1fr);
 }
-.insight-summary svg {
-  color: var(--accent);
-  margin-bottom: 8px;
+.insight-summary {
+  margin: 12px 0 20px;
+  padding: 12px 0;
+  font-variant-numeric: tabular-nums;
 }
+.insight-summary > div {
+  display: flex;
+  flex-direction: column-reverse;
+  padding-left: 20px;
+}
+.insight-summary > div + div {
+  border-left: 1px solid var(--line);
+}
+.insight-summary > div:last-child strong {
+  color: var(--production);
+}
+.chart-ring .legend li + li {
+  border-top: 1px solid var(--line);
+}
+.chart-picker select {
+  border: 1px solid var(--control);
+}
+
 .empty-state,
 .quiet-empty {
   text-align: center;
@@ -1238,12 +1330,14 @@ textarea::placeholder {
     bottom: 88px;
     right: 16px;
   }
-  .workspace > section:not(.release-section),
-  .insight-summary {
+  .workspace > section:not(.release-section) {
     padding: 13px;
   }
+  .insight-summary > div {
+    padding-left: 10px;
+  }
   .insight-summary span {
-    font-size: 12px;
+    font-size: 13px;
   }
   .mini-calendar {
     display: grid;

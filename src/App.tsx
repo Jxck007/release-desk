@@ -13,7 +13,6 @@ import {
   CircleAlert,
   AudioLines,
   Film,
-  Gauge,
   LibraryBig,
   ListMusic,
   Moon,
@@ -34,8 +33,9 @@ import {
 } from './vendor/kibo-mini-calendar'
 import { BarChart } from './charts/bar-chart'
 import { Bar } from './charts/bar'
-import { BarXAxis } from './charts/bar-x-axis'
-import { Grid } from './charts/grid'
+import { PieChart } from './charts/pie-chart'
+import { PieSlice } from './charts/pie-slice'
+import { useReducedMotion } from 'motion/react'
 import {
   DEFAULT_FILTERS,
   STATUSES,
@@ -107,8 +107,10 @@ function StatusLabel({ status }: { status: Status }) {
 function ReleaseRow({
   release: r,
   open,
+  showSample = true,
 }: {
   release: Release
+  showSample?: boolean
   open: () => void
 }) {
   return (
@@ -122,7 +124,7 @@ function ReleaseRow({
         <strong>{r.title}</strong>
         <span>
           {r.artist || r.type}
-          {r.sample ? ' · Sample' : ''}
+          {showSample && r.sample ? ' · Sample' : ''}
         </span>
       </span>
       <span className="row-format">
@@ -139,11 +141,13 @@ function ReleaseRow({
   )
 }
 function Section({
+  showSample,
   label,
   rows,
   open,
 }: {
   label: string
+  showSample: boolean
   rows: Release[]
   open: (r: Release) => void
 }) {
@@ -166,7 +170,12 @@ function Section({
             <span />
           </div>
           {rows.map((r) => (
-            <ReleaseRow key={r.id} release={r} open={() => open(r)} />
+            <ReleaseRow
+              key={r.id}
+              release={r}
+              showSample={showSample}
+              open={() => open(r)}
+            />
           ))}
         </div>
       ) : (
@@ -226,61 +235,129 @@ function Sheet({
     </dialog>
   )
 }
-function StatusChart({ rows }: { rows: Release[] }) {
-  const s = useMemo(() => summarize(rows), [rows])
-  const chart = useMemo(
+type ChartType = 'ring' | 'bars'
+const chartKey = 'release-desk.chart'
+function initialChart(): ChartType {
+  try {
+    return localStorage.getItem(chartKey) === 'bars' ? 'bars' : 'ring'
+  } catch {
+    return 'ring'
+  }
+}
+
+function StatusChart({
+  rows,
+  view,
+  choose,
+}: {
+  rows: Release[]
+  view: ChartType
+  choose: (v: ChartType) => void
+}) {
+  const data = useMemo(
     () =>
-      s.status.map((r, i) => ({
-        ...r,
-        label: ['Draft', 'Prod.', 'Sched.', 'Released'][i],
+      summarize(rows).status.map(({ name, count }, i) => ({
+        label: name,
+        value: count,
         color: statusColors[i],
       })),
-    [s],
+    [rows],
   )
-  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  const slices = useMemo(() => data.filter((d) => d.value > 0), [data])
+  const reduce = useReducedMotion()
+  const total = rows.length
   return (
     <section className="status-card">
       <div className="section-heading">
-        <h2>Release breakdown</h2>
-        <span>{s.total} total</span>
+        <h2>Release status</h2>
+        {total > 0 && (
+          <label className="chart-picker">
+            <span className="sr-only">Chart type</span>
+            <select
+              value={view}
+              onChange={(e) =>
+                choose(e.target.value === 'bars' ? 'bars' : 'ring')
+              }
+            >
+              <option value="ring">Ring</option>
+              <option value="bars">Bars</option>
+            </select>
+            <ChevronDown size={16} aria-hidden="true" />
+          </label>
+        )}
       </div>
-      {!rows.length ? (
+      {!total ? (
         <p className="quiet-empty">Add a release to see its status here.</p>
       ) : (
-        <div
-          className="status-graph"
-          role="group"
-          aria-label="Release counts by status"
-        >
-          <BarChart
-            className="h-full"
-            aspectRatio="auto"
-            data={chart}
-            xDataKey="label"
-            animationDuration={reduce ? 0 : 650}
-            yDomainTween={!reduce}
-            margin={{ top: 10, right: 10, bottom: 25, left: 12 }}
+        <div className={'distribution chart-' + view}>
+          <div
+            key={view}
+            className="status-graph"
+            role="group"
+            aria-label="Release counts by status"
           >
-            <Grid horizontal />
-            <Bar
-              dataKey="count"
-              colorKey="color"
-              fill="var(--accent)"
-              lineCap={5}
-            />
-            <BarXAxis />
-          </BarChart>
+            {view === 'ring' ? (
+              <>
+                <PieChart
+                  data={slices}
+                  size={164}
+                  innerRadius={61}
+                  hoverOffset={5}
+                  padAngle={slices.length > 1 ? Math.min(0.045, 1 / total) : 0}
+                  cornerRadius={3}
+                  enterTransition={{ duration: reduce ? 0 : 0.32 }}
+                  enterStaggerScale={0}
+                >
+                  {slices.map((d, i) => (
+                    <PieSlice
+                      key={d.label}
+                      index={i}
+                      animate={!reduce}
+                      hoverEffect={reduce ? 'none' : 'grow'}
+                    />
+                  ))}
+                </PieChart>
+                <div className="ring-total">
+                  <strong>{total}</strong>
+                  {total === 1 ? 'release' : 'releases'}
+                </div>
+              </>
+            ) : (
+              <BarChart
+                className="h-full"
+                aspectRatio="auto"
+                orientation="horizontal"
+                data={data}
+                xDataKey="label"
+                barGap={0}
+                barWidth={10}
+                animationDuration={reduce ? 0 : 300}
+                yDomainTween={!reduce}
+                // Center a 10px mark in each 40px legend row without changing the scale.
+                margin={{ top: 15, bottom: -15, left: 0, right: 0 }}
+              >
+                <Bar
+                  dataKey="value"
+                  colorKey="color"
+                  fill="var(--accent)"
+                  lineCap={5}
+                />
+              </BarChart>
+            )}
+          </div>
+          <ul className="legend">
+            {data.map((d) => (
+              <li key={d.label}>
+                {view === 'ring' && (
+                  <span className="key-dot" style={{ background: d.color }} />
+                )}
+                <span>{d.label}</span>
+                <strong>{d.value}</strong>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
-      <ul className="legend">
-        {s.status.map((r, i) => (
-          <li key={r.name}>
-            <span className="key-dot" style={{ background: statusColors[i] }} />
-            <span>{r.name}</span>
-            <strong>{r.count}</strong>
-          </li>
-        ))}
-      </ul>
     </section>
   )
 }
@@ -401,23 +478,29 @@ function Marketing({
     <section className="marketing-card">
       <div className="section-heading">
         <h2>Campaign totals</h2>
-        <span>Manual</span>
+        {campaigns.length > 0 && <span>Manual</span>}
       </div>
-      <div className="marketing-numbers">
-        <div>
-          <span>Views</span>
-          <strong>
-            {s.manualViewRecords ? s.manualViews.toLocaleString() : '—'}
-          </strong>
+      {campaigns.length > 0 && (
+        <div className="marketing-numbers">
+          <div>
+            <span>Views</span>
+            <strong>
+              {s.manualViewRecords ? s.manualViews.toLocaleString() : '—'}
+            </strong>
+          </div>
+          <div>
+            <span>Clicks</span>
+            <strong>
+              {s.manualClickRecords ? s.manualClicks.toLocaleString() : '—'}
+            </strong>
+          </div>
         </div>
-        <div>
-          <span>Clicks</span>
-          <strong>
-            {s.manualClickRecords ? s.manualClicks.toLocaleString() : '—'}
-          </strong>
-        </div>
-      </div>
-      <p>Samples excluded. Edit a release to enter figures.</p>
+      )}
+      <p>
+        {campaigns.length
+          ? 'Excludes sample releases.'
+          : 'Add views and clicks when editing a release.'}
+      </p>
       {open &&
         campaigns.map((r) => (
           <button className="campaign" key={r.id} onClick={() => open(r)}>
@@ -450,6 +533,15 @@ const blankRelease = (): Release => ({
   sample: false,
 })
 export default function App() {
+  const [view, setView] = useState(initialChart)
+  function choose(next: ChartType) {
+    setView(next)
+    try {
+      localStorage.setItem(chartKey, next)
+    } catch {
+      /* Keep this session's preference. */
+    }
+  }
   const [removed, setRemoved] = useState<Release[]>([])
   const [day, setDay] = useState(todayISO)
   useEffect(() => {
@@ -480,6 +572,7 @@ export default function App() {
     Number(filters.type !== 'All') +
     Number(filters.status !== 'All') +
     Number(filters.sort !== 'Date')
+  const allSamples = rows.every((r) => r.sample)
   const hasSamples = rows.some((r) => r.sample)
   useEffect(() => {
     if (initial.error) return
@@ -657,7 +750,9 @@ export default function App() {
           )}
           {hasSamples && (
             <div className="sample-note">
-              <span>Includes sample releases</span>
+              <span>
+                {allSamples ? 'Sample library' : 'Includes sample releases'}
+              </span>
               <button
                 onClick={() => {
                   setRemoved(rows.filter((r) => r.sample))
@@ -777,11 +872,17 @@ export default function App() {
               ) : (
                 <>
                   <Section
+                    showSample={!allSamples}
                     label="Upcoming"
                     rows={visible.upcoming}
                     open={open}
                   />
-                  <Section label="Past" rows={visible.past} open={open} />
+                  <Section
+                    showSample={!allSamples}
+                    label="Past"
+                    rows={visible.past}
+                    open={open}
+                  />
                 </>
               )}
               <div className="mobile-overviews">
@@ -795,7 +896,9 @@ export default function App() {
                     {summary.total} total <ChevronDown size={17} />
                   </span>
                 </button>
-                {showChart && <StatusChart rows={rows} />}
+                {showChart && (
+                  <StatusChart rows={rows} view={view} choose={choose} />
+                )}
                 <button
                   className="expand-overview"
                   onClick={() => setShowSchedule(!showSchedule)}
@@ -818,22 +921,19 @@ export default function App() {
             <>
               <div className="insight-summary">
                 <div>
-                  <Gauge size={18} />
                   <span>Upcoming</span>
                   <strong>{summary.upcoming}</strong>
                 </div>
                 <div>
-                  <Check size={18} />
-                  <span>Past dates</span>
+                  <span>Past</span>
                   <strong>{summary.past}</strong>
                 </div>
                 <div>
-                  <Bell size={18} />
-                  <span>Due or overdue</span>
+                  <span>Alerts</span>
                   <strong>{summary.due.length}</strong>
                 </div>
               </div>
-              <StatusChart rows={rows} />
+              <StatusChart rows={rows} view={view} choose={choose} />
               <Marketing rows={rows} open={open} />
               {alerts}
             </>
@@ -842,7 +942,7 @@ export default function App() {
         {page === 'releases' && (
           <aside className="right-rail">
             {alerts}
-            <StatusChart rows={rows} />
+            <StatusChart rows={rows} view={view} choose={choose} />
             <Marketing rows={rows} />
           </aside>
         )}

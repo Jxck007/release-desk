@@ -4,8 +4,8 @@
   --color-background: var(--canvas);
   --color-accent: var(--surface-hover);
   --color-muted-foreground: var(--muted);
-  --color-primary: var(--accent);
-  --color-primary-foreground: #251313;
+  --color-primary: var(--accent-fill);
+  --color-primary-foreground: var(--accent-ink);
   --color-border: var(--line);
 }
 :root {
@@ -20,19 +20,27 @@
   font-synthesis: none;
   text-rendering: optimizeLegibility;
   color-scheme: dark;
-  --canvas: #111116;
-  --surface: #19191e;
-  --surface-raised: #23232b;
-  --surface-hover: #2d2d37;
-  --ink: #f7f4f8;
-  --muted: #b9b6c4;
-  --line: #393842;
-  --accent: #ff9b86;
-  --accent-ink: #2e1013;
-  --draft: #a9a5b5;
-  --production: #efbd68;
-  --scheduled: #f99486;
-  --released: #74d7b4;
+  /* The artwork's coral stays fixed on filled controls. Text adjusts to its surface. */
+  --coral: 39;
+  --slate: 265;
+  --amber: 69;
+  --violet: 294;
+  --mint: 169;
+  --accent-fill: #ff996e;
+  --accent-ink: #30170e;
+  --canvas: #12111a;
+  --surface: #1f1e2b;
+  --surface-raised: #292737;
+  --surface-hover: #323043;
+  --ink: #faf9ff;
+  --muted: #c0bdcf;
+  --line: #403d50;
+  --control: #8c889f;
+  --accent: oklch(80% 0.115 var(--coral));
+  --draft: oklch(80% 0.05 var(--slate));
+  --production: oklch(83% 0.136 var(--amber));
+  --scheduled: oklch(79% 0.115 var(--violet));
+  --released: oklch(81% 0.134 var(--mint));
   --error: #ff9999;
   --chart-grid: var(--line);
   --chart-axis: var(--muted);
@@ -46,19 +54,19 @@
 }
 :root[data-theme='light'] {
   color-scheme: light;
-  --canvas: #f9f7f5;
-  --surface: #fff;
-  --surface-raised: #f1edeb;
-  --surface-hover: #e8e2df;
-  --ink: #242126;
-  --muted: #656168;
-  --line: #d8d0cd;
-  --accent: #c84b45;
-  --accent-ink: #fff;
-  --draft: #696477;
-  --production: #8b5c08;
-  --scheduled: #a33d37;
-  --released: #167454;
+  --canvas: #efedf6;
+  --surface: #ffffff;
+  --surface-raised: #f6f5fb;
+  --surface-hover: #eeebf8;
+  --ink: #211f30;
+  --muted: #5d596e;
+  --line: #d3d0e1;
+  --control: #807a92;
+  --accent: oklch(46% 0.15 var(--coral));
+  --draft: oklch(49% 0.06 var(--slate));
+  --production: oklch(48% 0.117 var(--amber));
+  --scheduled: oklch(49% 0.20 var(--violet));
+  --released: oklch(46% 0.11 var(--mint));
   --error: #b92727;
   --shadow: 0 14px 40px #603d2520;
 }
@@ -78,7 +86,7 @@
   white-space: nowrap;
 }
 .primary {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--accent-ink);
 }
 .secondary {
@@ -484,27 +492,8 @@
 }
 :root {
   font-family: 'Manrope Variable', sans-serif;
-  --canvas: #101016;
-  --surface: #1b1b25;
-  --surface-raised: #242431;
-  --surface-hover: #2d2c39;
-  --accent: #ffab8d;
-  --accent: oklch(81% 0.119 42);
-  --scheduled: #acafff;
-  --production: #ffc172;
-  --draft: #c2bed2;
-  --control: #797887;
   font-size: 15px;
   font-weight: 520;
-}
-:root[data-theme='light'] {
-  --canvas: #f6f6fa;
-  --surface-raised: #efeff6;
-  --surface-hover: #efedf6;
-  --accent: #ae3823;
-  --scheduled: #574bb2;
-  --control: #878595;
-  --line: #dcdce6;
 }
 body {
   margin: 0;
@@ -589,7 +578,7 @@ nav button,
 .logo-mark {
   width: 37px;
   height: 37px;
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--accent-ink);
   border-radius: 50%;
 }
@@ -618,7 +607,7 @@ nav button {
 }
 nav [aria-current] {
   color: var(--accent);
-  background: color-mix(in srgb, var(--accent) 11%, transparent);
+  background: color-mix(in srgb, var(--accent-fill) 18%, transparent);
 }
 .icon-btn,
 .search-field button,
@@ -963,7 +952,7 @@ textarea::placeholder {
   font-size: 13px;
 }
 .kibo-active {
-  background: var(--accent);
+  background: var(--accent-fill);
   color: var(--accent-ink);
 }
 .has-event:after {
@@ -1032,7 +1021,7 @@ textarea::placeholder {
     background: var(--surface-hover);
   }
   .primary:hover {
-    background: color-mix(in srgb, var(--accent), var(--ink) 12%);
+    background: color-mix(in srgb, var(--accent-fill), white 14%);
   }
 }
 @media (prefers-reduced-motion: no-preference) {

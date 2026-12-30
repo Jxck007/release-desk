@@ -25,3 +25,21 @@ Guidance was checked out in a temporary task directory and read as Markdown. No 
 The original Playwright suite covers CRUD, reload, status, filtering, search, theme, calendar, manual figures and sample reset. The studio suite adds calendar boundaries, zero versus missing, sample exclusion, focus restoration, alert editing and calendar selection. It checks overflow across six widths in both themes and runs axe WCAG A/AA rules at desktop width on five states per theme. An early chart role conflicted with keyboard descendants. The revised group preserves the chart's own semantics. Automated checks cannot establish full WCAG conformance.
 
 Manual Chromium smoke at /release-desk/ on a local static server exercised the production build at 320px with motion, a maximum-length title and persisted campaign figures. Review screenshots are generated under test-results. No deployment is required.
+
+## Palette review and chart selection · 2026-12-30
+
+The [shadcn directory](https://ui.shadcn.com/docs/directory) linked to a [registry index](https://ui.shadcn.com/r/registries.json) with **740 entries**. I scanned every name and description, then inspected shortlisted demo sites. Overlapping, case-insensitive whole-word matches included 59 for chart/graph/analytics/visualization, 38 for dashboard, 9 for calendar/timeline/Gantt/scheduling, 48 for form/input and 211 for motion or words starting with “animat”. Counts include plurals for charts, graphs, visualizations, dashboards, forms and inputs. These are search groups, not official categories. Snapshot SHA-256 was `bc51ceafec9f08af96f45963819a688b22f3635d0fec49aa27bd0d568e60ebe0`. No GraphUI or Graphs registry was listed.
+
+| Demo reviewed | Component | Decision for Release Desk |
+| --- | --- | --- |
+| [Bklit UI](https://bklit.com/docs/components/bar-chart) · [accessibility](https://bklit.com/docs/accessibility) | BarChart, Grid, Bar, BarXAxis | Keep the existing MIT React implementation for four categorical status counts. Each bar shares its color with the corresponding status and legend. Text counts and keyboard exploration remain available. |
+| [shadcn bar gallery](https://ui.shadcn.com/charts/bar) · [EvilCharts](https://evilcharts.com/) | Bar Chart, animated charts | A Recharts or ECharts stack would duplicate the existing engine for this comparison. |
+| [dashboardcn](https://dashboardcn.com/docs/components/bar-list) · [Dashboardblocks](https://www.dashboardblocks.com/docs/blocks/chart-panel) | Bar List, Chart Panel | Ranked rows suit one metric. Our campaign rows keep views and clicks together. The period comparison panel needs historical observations we do not collect. |
+| [Wingtics](https://wingtics.com/demo) | AnalyticsProvider, visitors dashboard | Provider widgets assume connected analytics. This app only has manually entered records. |
+| [Kibo Mini Calendar](https://www.kibo-ui.com/components/mini-calendar) · [Gantt](https://www.kibo-ui.com/components/gantt) | MiniCalendar, MiniCalendarDays, MiniCalendarDay, MiniCalendarNavigation | Keep the MIT date strip and release rail. A release has one date, with no task durations or dependencies. |
+| [coss](https://coss.com/ui/docs/components/form) | Form | Keep the existing MIT Base UI wrapper and shadcn inputs for validation and submission. |
+| [Magic UI](https://magicui.design/docs/components/number-ticker) | Number Ticker | Skip counting up on reload because figures have not changed. Keep existing reduced-motion-aware chart animation. |
+
+Only palette CSS changes in this review. No new chart engine, package, paid block or analytics connection. Both themes share coral control fills and the same slate, amber, violet and mint hue angles. Lightness adjusts for legibility. The demo status chart counts sample releases and the campaign panel excludes them. Unknown totals remain dashes.
+
+Chromium checks covered 320, 360, 390, 430, 768 and 1440 pixels. Paired captures at 390 and 1440 show Releases and Insights. Across canvas, card, raised and hover colors, the minimum measured status text contrast was 5.35:1 in light mode and 6.41:1 in dark mode. Primary text on coral measured 8.00:1 in both. These are token pair measurements, not a claim of full WCAG conformance.

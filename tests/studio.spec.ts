@@ -42,6 +42,25 @@ for (const theme of ['light', 'dark'] as const) {
       const layout = async () => {
         for (const width of [320, 360, 390, 430, 768, 1440]) {
           await page.setViewportSize({ width, height: 900 })
+          await expect
+            .poll(() =>
+              page.locator('.status-graph:visible').evaluateAll((graphs) =>
+                graphs.every((graph) => {
+                  const svg = graph.querySelector('svg')
+                  const legend = graph.nextElementSibling
+                  return (
+                    !!svg &&
+                    !!legend &&
+                    Math.abs(
+                      svg.getBoundingClientRect().width - graph.clientWidth,
+                    ) <= 1 &&
+                    svg.getBoundingClientRect().bottom <=
+                      legend.getBoundingClientRect().top
+                  )
+                }),
+              ),
+            )
+            .toBe(true)
           expect(
             await page.evaluate(() =>
               [

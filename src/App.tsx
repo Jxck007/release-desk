@@ -253,6 +253,8 @@ function StatusChart({ rows }: { rows: Release[] }) {
           aria-label="Release counts by status"
         >
           <BarChart
+            className="h-full"
+            aspectRatio="auto"
             data={chart}
             xDataKey="label"
             animationDuration={reduce ? 0 : 650}

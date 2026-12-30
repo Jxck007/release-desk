@@ -27,8 +27,10 @@ The production output is static in `dist/`; no server, keys, database or account
 
 ## Stack & references
 
-React, TypeScript, Vite, Tailwind CSS, Lucide icons. Design explored using Google Stitch Agent and VoltAgent's Awesome Design MD Spotify/Linear analyses as inspiration; no proprietary logo or fonts copied. The six cover artworks are original CSS compositions, not copyrighted album art.
+React, TypeScript, Vite, Tailwind CSS, Lucide icons. Design explored using Google Stitch Agent and VoltAgent's Awesome Design MD Spotify/Linear analyses as inspiration; no proprietary logo or fonts copied. The six cover artworks are original SVG and CSS compositions, not copyrighted album art.
 
 **Actual open-source components**: Bklit UI bar chart + its registry dependencies (MIT), Kibo UI Mini Calendar (MIT; adapted imports/button styling), and coss UI Form (MIT; Base UI wrapper). Copyright/license notices are in `licenses/`. Neither external analytics nor paid AI providers are needed.
 
 AI-assisted prototype development. The studio, artists, releases and metrics are fictional. The implementation is not a hosted multi-user service.
+
+See [the design plan and review](DESIGN.md) for the shadcn components, sources, interactions and verification scope.

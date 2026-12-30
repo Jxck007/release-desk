@@ -658,8 +658,15 @@ export const PieSlice = memo(function PieSlice({
       <path
         d={hitboxPath}
         fill="transparent"
-        onMouseEnter={() => setHoveredIndex(index)}
-        onMouseLeave={() => setHoveredIndex(null)}
+        onPointerEnter={(event) => {
+          if (event.pointerType === "mouse") setHoveredIndex(index);
+        }}
+        onPointerLeave={(event) => {
+          if (event.pointerType === "mouse") setHoveredIndex(null);
+        }}
+        onPointerUp={(event) => {
+          if (event.pointerType !== "mouse") setHoveredIndex(isHovered ? null : index);
+        }}
       />
 
       {/* Visible slice - animates based on hover effect, no pointer events */}

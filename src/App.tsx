@@ -4,7 +4,6 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
 import {
   Activity,
-  ArrowUpRight,
   Bell,
   CalendarDays,
   Check,
@@ -266,6 +265,8 @@ function StatusChart({
   const slices = useMemo(() => data.filter((d) => d.value > 0), [data])
   const reduce = useReducedMotion()
   const total = rows.length
+  const [point, setPoint] = useState<number | null>(null)
+  const activeSlice = point === null ? undefined : slices[point]
   return (
     <section className="status-card">
       <div className="section-heading">
@@ -275,9 +276,10 @@ function StatusChart({
             <span className="sr-only">Chart type</span>
             <select
               value={view}
-              onChange={(e) =>
+              onChange={(e) => {
+                setPoint(null)
                 choose(e.target.value === 'bars' ? 'bars' : 'ring')
-              }
+              }}
             >
               <option value="ring">Ring</option>
               <option value="bars">Bars</option>
@@ -300,6 +302,8 @@ function StatusChart({
               <>
                 <PieChart
                   data={slices}
+                  hoveredIndex={point}
+                  onHoverChange={setPoint}
                   size={164}
                   innerRadius={61}
                   hoverOffset={5}
@@ -318,8 +322,8 @@ function StatusChart({
                   ))}
                 </PieChart>
                 <div className="ring-total">
-                  <strong>{total}</strong>
-                  {total === 1 ? 'release' : 'releases'}
+                  <strong>{activeSlice?.value ?? total}</strong>
+                  {activeSlice?.label ?? (total === 1 ? 'release' : 'releases')}
                 </div>
               </>
             ) : (
@@ -470,6 +474,13 @@ function Marketing({
   const campaigns = rows.filter(
     (r) => !r.sample && (r.views !== null || r.clicks !== null),
   )
+  if (!campaigns.length)
+    return open ? (
+      <p className="metric-hint">
+        Edit a release to record campaign views and clicks. Samples are
+        excluded.
+      </p>
+    ) : null
   const max = campaigns.reduce(
     (n, r) => Math.max(n, r.views ?? 0, r.clicks ?? 0),
     1,
@@ -478,29 +489,23 @@ function Marketing({
     <section className="marketing-card">
       <div className="section-heading">
         <h2>Campaign totals</h2>
-        {campaigns.length > 0 && <span>Manual</span>}
+        <span>Manual</span>
       </div>
-      {campaigns.length > 0 && (
-        <div className="marketing-numbers">
-          <div>
-            <span>Views</span>
-            <strong>
-              {s.manualViewRecords ? s.manualViews.toLocaleString() : '—'}
-            </strong>
-          </div>
-          <div>
-            <span>Clicks</span>
-            <strong>
-              {s.manualClickRecords ? s.manualClicks.toLocaleString() : '—'}
-            </strong>
-          </div>
+      <div className="marketing-numbers">
+        <div>
+          <span>Views</span>
+          <strong>
+            {s.manualViewRecords ? s.manualViews.toLocaleString() : '—'}
+          </strong>
         </div>
-      )}
-      <p>
-        {campaigns.length
-          ? 'Excludes sample releases.'
-          : 'Add views and clicks when editing a release.'}
-      </p>
+        <div>
+          <span>Clicks</span>
+          <strong>
+            {s.manualClickRecords ? s.manualClicks.toLocaleString() : '—'}
+          </strong>
+        </div>
+      </div>
+      {rows.some((r) => r.sample) && <p>Excludes sample releases.</p>}
       {open &&
         campaigns.map((r) => (
           <button className="campaign" key={r.id} onClick={() => open(r)}>
@@ -661,13 +666,18 @@ export default function App() {
     ['calendar', 'Calendar', CalendarDays],
     ['insights', 'Insights', Activity],
   ]
-  const alerts = summary.due.length > 0 && (
+  const featuredDue = summary.due.some((r) => r.id === next?.id)
+  const otherAlerts =
+    page === 'releases'
+      ? summary.due.filter((r) => r.id !== next?.id)
+      : summary.due
+  const alerts = otherAlerts.length > 0 && (
     <section className="alert-panel">
       <h2>
         <Bell size={19} />
         Schedule alerts
       </h2>
-      {summary.due.map((r) => (
+      {otherAlerts.map((r) => (
         <button key={r.id} className="rail-row" onClick={() => open(r)}>
           <Cover n={r.cover} />
           <span>
@@ -779,39 +789,60 @@ export default function App() {
           {page === 'releases' && (
             <>
               {next && (
-                <button
-                  className={'featured art-' + next.cover}
-                  onClick={() => open(next)}
+                <div
+                  className={
+                    featuredDue ? 'spotlight alert-panel' : 'spotlight'
+                  }
                 >
-                  <div className="featured-info">
-                    <p>
-                      <CalendarDays size={16} /> Next up ·{' '}
-                      {formatDate(next.date)}
-                    </p>
-                    <h2>{next.title}</h2>
-                    <small>
-                      {next.artist || next.type} · {next.status}
-                    </small>
-                  </div>
-                  <ArrowUpRight size={22} className="feature-arrow" />
-                </button>
+                  <button
+                    className={'featured art-' + next.cover}
+                    onClick={() => open(next)}
+                  >
+                    <div className="featured-info">
+                      <p>
+                        Next {next.type === 'Song' ? 'song' : 'short film'} ·{' '}
+                        {next.status}
+                      </p>
+                      <h2>{next.title}</h2>
+                      {next.artist && <small>{next.artist}</small>}
+                      <div className="release-when">
+                        {featuredDue ? (
+                          <Bell size={16} />
+                        ) : (
+                          <CalendarDays size={16} />
+                        )}
+                        {formatDate(next.date)}
+                        {featuredDue && <span>{dueLabel(next)}</span>}
+                      </div>
+                    </div>
+                    <div
+                      aria-hidden="true"
+                      className={
+                        next.type === 'Song' ? 'sleeve record' : 'sleeve reel'
+                      }
+                    >
+                      <div className="medium" />
+                      <Cover n={next.cover} />
+                    </div>
+                  </button>
+                </div>
               )}
-              {summary.due.length > 0 && (
+              {otherAlerts.length > 0 && (
                 <button
                   className="due-banner"
                   onClick={() =>
-                    summary.due.length === 1
-                      ? open(summary.due[0])
+                    otherAlerts.length === 1
+                      ? open(otherAlerts[0])
                       : setPage('insights')
                   }
                 >
                   <Bell size={18} />
-                  {summary.due.length === 1 && (
-                    <strong>{summary.due[0].title}</strong>
+                  {otherAlerts.length === 1 && (
+                    <strong>{otherAlerts[0].title}</strong>
                   )}
-                  {summary.due.length === 1
-                    ? dueLabel(summary.due[0])
-                    : summary.due.length + ' schedule alerts'}
+                  {otherAlerts.length === 1
+                    ? dueLabel(otherAlerts[0])
+                    : otherAlerts.length + ' more schedule alerts'}
                   <ChevronRight size={18} />
                 </button>
               )}
@@ -941,8 +972,8 @@ export default function App() {
         </main>
         {page === 'releases' && (
           <aside className="right-rail">
-            {alerts}
             <StatusChart rows={rows} view={view} choose={choose} />
+            {alerts}
             <Marketing rows={rows} />
           </aside>
         )}

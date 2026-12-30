@@ -53,3 +53,26 @@ Chromium checks covered 320, 360, 390, 430, 768 and 1440 pixels. Paired captures
 The native Chart type selector supports arrow keys and shares the selection across Releases and Insights. The browser remembers it under `release-desk.chart` when storage is available. The app respects reduced motion and keeps the text counts available without hover. Review covered desktop and narrow mobile screenshots, zero and missing campaign values, changes of chart type, reload and chart placement next to the legend.
 
 Source additions are the required files from the MIT [Bklit pie registry](https://bklit.com/r/pie-chart.json), checksum `8bddeae0c3091c6f3b9962e411a6c41adb77558a1def1cae8353a3533be85255` (SHA-256). They share the existing accessibility, D3 and Motion modules. See `licenses/bklit.txt`. No new package or chart engine was added.
+
+## Sleeve review · baseline c7bca24
+
+**Direction.** For artists scheduling songs and short films, let the selected artwork identify the release. Keep the chrome quiet, use the same type scale and status hues in both themes, and reserve movement for the item being inspected. A record slips out of a sleeve for songs. A strip of frames identifies short films. The title, format and date also appear as text.
+
+### Audit trail
+
+- Applied [Damir Sokolovsky's Unslop](https://github.com/heydamir/unslop/tree/86c7e48a902b3ebab404a79489efdf16ae068773/skills/unslop) (CC BY 4.0) as a manual screenshot, signs, spacing, type, copy and motion review. This is a Markdown skill. No snapshot or video installer ran.
+- Applied [Paul Bakaus's Impeccable critique and audit](https://github.com/pbakaus/impeccable/tree/98b3a9d307d5e2477bac5fba66b557c8728bf3ad/.agents/skills/impeccable) (Apache 2.0) with separate visual and technical reviews. The initial visual assessment scored 16/24 on the six observable dimensions. The other dimensions needed interaction tests. No global skill installation.
+- Verified the Linux x64 detector 0.1.57 against the release manifest (SHA-256 `1517e176bb5c6ffe4cbec115daf160d5bb993fc612d3fba942ab873de1eb5f3a`). Ran `impeccable detect --json` on isolated App.tsx and index.css copies before and after. Neither static scan flagged those files. For rendered checks, the default launcher failed its sandbox check. Used the CLI's CDP mode with a dedicated temporary Chromium session on the local production build at 1440 and 390 pixels.
+- Reused the frontend-design identity review, UI UX Pro Max contrast and target checks, and the interaction playbook's single-action, honest data and reduced-motion checks. The existing shadcn fields, Kibo dates, coss form and Bklit charts remain in place. CSS transforms handle the sleeve interaction without another rendering dependency.
+
+### Findings and verification
+
+| Evidence | Change |
+| --- | --- |
+| The same release appeared in the banner, alert and first row. | Fold its due reminder into its artwork. Keep other alerts actionable. Keep the full list searchable. |
+| Large panels framed an empty metric hint. The mobile list had curved interior seams. | Put the hint in Insights until figures exist, use a flat desktop summary and separate rows with straight lines. Group sample removal with the sample label. |
+| Header art ignored the chosen cover. The first rendered scan also flagged two cyan gradients on Night Ferry. | Use the record's selected cover and draw a moonlit ferry for the sixth design. Keep the detector's silhouette warning and repeating-pattern advisory under review. They apply to the illustration and physical media details. |
+| Alert styles shrank the title and washed out the artist on the first pass. | Scope those rules to the standalone alert section. Test the featured text and switch from a song to a film. |
+| The ring total stayed fixed when exploring a segment. | Show its status and count at the center, preserve the visible legend and restore the total on Escape, blur or a second tap on the same segment. |
+
+The route check used the built app under `/release-desk/` with isolated browser data. It covered both themes, chart choice and persistence, keyboard exploration, date editing, empty states, metrics, search, filters, CRUD and reduced motion across the six supported test widths. Detector hover checks are time-limited. Automated checks do not cover physical devices or replace a screen-reader review.

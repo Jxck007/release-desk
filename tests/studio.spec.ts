@@ -207,3 +207,78 @@ test('empty chart, single status, zero views and unknown clicks', async ({
     'none',
   )
 })
+
+test('featured artwork, due alerts and short-film editing', async ({
+  page,
+}) => {
+  await page.emulateMedia({ colorScheme: 'dark', reducedMotion: 'reduce' })
+  await page.setViewportSize({ width: 1440, height: 960 })
+  await page.goto('/')
+  const feature = page.locator('.featured')
+  await expect(feature.locator('.record .cover-0')).toBeVisible()
+  await expect(feature).toContainText('Due in 3 days')
+  await expect(feature.locator('small')).toHaveCSS('color', 'rgb(40, 27, 39)')
+  expect(
+    await feature
+      .locator('h2')
+      .evaluate((el) => parseFloat(getComputedStyle(el).fontSize)),
+  ).toBeGreaterThan(32)
+  await expect(page.locator('.right-rail .alert-panel')).toHaveCount(0)
+  await page
+    .locator('main')
+    .getByRole('button', { name: 'Edit Last Train Home' })
+    .click()
+  await page.getByLabel('Release date').fill(relativeISO(1))
+  await page.getByRole('button', { name: 'Save release' }).click()
+  await expect(feature.locator('.reel .cover-1')).toBeVisible()
+  await expect(feature).toContainText('Due tomorrow')
+  await expect(page.locator('.right-rail .alert-panel')).toContainText(
+    'After the Rain',
+  )
+  await page.setViewportSize({ width: 320, height: 810 })
+  await expect(page.locator('.due-banner')).toContainText('After the Rain')
+  await expect(feature.locator('.medium')).toHaveCSS(
+    'transition-duration',
+    '0s',
+  )
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(
+    320,
+  )
+  await feature.click()
+  await expect(page.getByLabel('Release title')).toHaveValue('Last Train Home')
+})
+
+test('ring keyboard exploration shows matching status counts and restores total', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1440, height: 960 })
+  await page.goto('/')
+  const graph = page.locator('.right-rail .status-graph')
+  const center = graph.locator('.ring-total')
+  const explorer = graph.locator('[data-slot="chart-explorer"]')
+  await explorer.focus()
+  await expect(center).toHaveText('2Draft')
+  await page.keyboard.press('ArrowRight')
+  await expect(center).toHaveText('1In production')
+  await page.keyboard.press('Escape')
+  await expect(center).toHaveText('6releases')
+  await explorer.blur()
+  await expect(center).toHaveText('6releases')
+})
+
+test.describe('touch exploration', () => {
+  test.use({ hasTouch: true, viewport: { width: 390, height: 920 } })
+  test('tap a segment again to restore the release total', async ({ page }) => {
+    await page.goto('/')
+    await page.getByRole('button', { name: 'Insights', exact: true }).tap()
+    const graph = page.locator('.status-graph')
+    const center = graph.locator('.ring-total')
+    const segment = graph.locator('path[fill="transparent"]').nth(2)
+    await expect(segment).toBeVisible()
+    const position = { x: 138, y: 122 }
+    await graph.tap({ position })
+    await expect(center).toHaveText('1Scheduled')
+    await graph.tap({ position })
+    await expect(center).toHaveText('6releases')
+  })
+})

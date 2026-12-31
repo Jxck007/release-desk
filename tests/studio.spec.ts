@@ -7,6 +7,7 @@ import {
   DEFAULT_FILTERS,
   filterReleases,
   validDate,
+  todayISO,
 } from '../src/model'
 
 test('local boundaries, statuses, missing figures and sample exclusion', () => {
@@ -120,10 +121,19 @@ for (const theme of ['light', 'dark'] as const) {
       await page.locator('.topbar nav button').nth(1).click()
       await layout()
       await audit()
-      await page.locator('.has-event').first().click()
-      await expect(page.locator('.calendar-panel .release-row')).toContainText(
-        'After the Rain',
-      )
+      const releaseDate = demoReleases()[0].date
+      if (releaseDate.slice(0, 7) !== todayISO().slice(0, 7))
+        await page
+          .getByRole('button', { name: 'Next month', exact: true })
+          .click()
+      await page
+        .locator(
+          '.rd-calendar-workspace [data-day="' + releaseDate + '"] button',
+        )
+        .click()
+      await expect(
+        page.locator('.calendar-panel .agenda-release'),
+      ).toContainText('After the Rain')
       await page.locator('.topbar nav button').last().click()
       await layout()
       await audit()

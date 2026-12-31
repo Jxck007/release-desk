@@ -1645,3 +1645,752 @@ section.alert-panel small {
   outline-offset: 4px;
   border-radius: 8px;
 }
+
+/* coss registry controls re-themed to Release Desk's original palette. */
+.release-sheet {
+  width: min(620px, calc(100vw - 32px));
+  scroll-padding-block: 78px 132px;
+}
+.release-sheet .sheet-inner > header {
+  padding: 10px 24px;
+}
+.release-editor {
+  padding: 18px 24px 0;
+  gap: 19px;
+}
+.editor-artwork {
+  display: grid;
+  grid-template-columns: 88px minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+  border-radius: 12px;
+  background: var(--surface-raised);
+  border: 1px solid var(--line);
+  padding: 12px;
+}
+.editor-artwork > .cover-large {
+  width: 88px;
+  height: 88px;
+}
+.editor-artwork-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 3px 12px;
+  margin-bottom: 8px;
+}
+.editor-artwork-heading strong {
+  font-size: 13px;
+  font-weight: 700;
+}
+.editor-artwork-heading span {
+  font-size: 12px;
+  color: var(--muted);
+}
+.editor-artwork .cover-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.editor-artwork .cover-options button {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 2px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+}
+.editor-artwork .cover-options .cover {
+  width: 40px;
+  height: 40px;
+  border-radius: 5px;
+}
+.editor-artwork .cover-options button.picked {
+  border-color: var(--accent);
+  outline-color: var(--accent);
+}
+.cover-check {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  color: var(--accent-ink);
+  background: var(--accent-fill);
+  padding: 1px;
+  width: 17px;
+  height: 17px;
+  border-radius: 4px;
+}
+.editor-group {
+  display: grid;
+  gap: 14px;
+  min-width: 0;
+}
+.editor-group h3 {
+  margin: 0;
+  font-family: 'Manrope Variable', sans-serif;
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: -0.25px;
+}
+.editor-notes {
+  border-top: 1px solid var(--line);
+  padding-top: 17px;
+}
+.release-editor .field {
+  gap: 6px;
+}
+.release-editor .field > label,
+.release-field-label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 650;
+  color: var(--ink);
+  line-height: 1.4;
+}
+.release-field-label > span:not(.optional) {
+  color: var(--accent);
+}
+.release-field-label .optional {
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 500;
+  margin-left: auto;
+}
+.release-editor .field input,
+.release-editor .field textarea,
+.release-select-trigger,
+.date-input-group {
+  border: 1px solid var(--control);
+  border-radius: 10px;
+  background: var(--canvas);
+  color: var(--ink);
+  box-shadow: none;
+  min-height: 48px;
+}
+.release-editor .field input:focus-visible,
+.release-editor .field textarea:focus-visible,
+.release-select-trigger:focus-visible,
+.date-input-group:focus-within {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  border-color: var(--accent);
+}
+.release-editor .field input[aria-invalid='true'],
+.release-editor .field textarea[aria-invalid='true'],
+.date-input-group:has([aria-invalid='true']) {
+  border-color: var(--error);
+}
+.release-editor .field input::placeholder,
+.release-editor textarea::placeholder {
+  color: var(--muted);
+  opacity: 0.9;
+}
+.release-editor .field textarea {
+  min-height: 82px;
+}
+.release-editor .form-grid {
+  gap: 12px;
+}
+.field-hint,
+.field-error {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--muted);
+  line-height: 1.45;
+}
+.field-error {
+  color: var(--error);
+}
+.release-select-field,
+.release-select-trigger {
+  min-width: 0;
+  width: 100%;
+}
+.release-select-trigger {
+  padding: 0 12px;
+  font-size: 15px;
+  text-align: left;
+  outline: none;
+}
+.release-select-trigger [data-slot='select-icon'] svg {
+  width: 16px;
+  height: 16px;
+  color: var(--muted);
+}
+.release-select-trigger > svg {
+  color: var(--accent);
+}
+.release-select-trigger [data-slot='select-value'] {
+  min-width: 0;
+}
+.release-sheet [data-slot='select-positioner'] {
+  z-index: 20;
+}
+.release-sheet [data-slot='select-popup'] {
+  background: var(--surface-raised);
+  color: var(--ink);
+  border-radius: 10px;
+  min-width: var(--anchor-width);
+  border: 1px solid var(--control);
+  box-shadow: var(--shadow);
+}
+.release-sheet [data-slot='select-popup'] > div:not([data-slot]) {
+  background: var(--surface-raised);
+  border: 0;
+  box-shadow: none;
+}
+.release-sheet .release-select-list {
+  padding: 5px;
+}
+.release-sheet [data-slot='select-item'] {
+  min-height: 44px;
+  font-size: 15px;
+  color: var(--ink);
+  border-radius: 7px;
+}
+.release-sheet [data-slot='select-item'][data-highlighted] {
+  background: color-mix(in srgb, var(--accent-fill) 19%, var(--surface-raised));
+  color: var(--ink);
+}
+.release-sheet [data-slot='select-item'][data-selected] {
+  color: var(--accent);
+  font-weight: 700;
+}
+.release-sheet [data-slot='select-item'] svg {
+  width: 16px;
+  height: 16px;
+}
+.date-input-group {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
+}
+.release-editor .date-input-group input {
+  border: 0;
+  background: transparent;
+  min-width: 0;
+  flex: 1;
+  border-radius: 9px 0 0 9px;
+  outline: none;
+}
+.release-editor .date-input-group input:focus-visible {
+  outline: none;
+}
+.date-trigger {
+  width: 48px;
+  min-height: 48px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 0 9px 9px 0;
+  border-left: 1px solid var(--line);
+  background: transparent;
+  color: var(--accent);
+}
+.date-trigger:hover {
+  background: var(--surface-hover);
+}
+.date-picker-panel {
+  min-width: 0;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface-raised);
+  padding: 10px;
+  box-shadow: 0 4px 20px #0001;
+}
+.date-picker-actions {
+  margin-top: 8px;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  align-items: center;
+}
+.calendar-today,
+.date-dismiss {
+  min-height: 44px;
+  border-radius: 8px;
+  padding: 0 13px;
+  border: 1px solid var(--control);
+  color: var(--ink);
+  background: var(--surface-raised);
+  font-size: 13px;
+  font-weight: 650;
+}
+.date-dismiss {
+  color: var(--accent-ink);
+  background: var(--accent-fill);
+  border-color: transparent;
+}
+.rd-calendar {
+  width: 100%;
+  min-width: 0;
+  --cell-size: 44px;
+  color: var(--ink);
+}
+.rd-calendar.rd-calendar-picker {
+  max-width: 380px;
+  margin: 0 auto;
+}
+.rd-calendar .rdcal-months,
+.rd-calendar .rdcal-month {
+  width: 100%;
+  min-width: 0;
+  display: block;
+}
+.rd-calendar .rdcal-months {
+  position: relative;
+}
+.rd-calendar .rdcal-caption {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 48px;
+  position: relative;
+  z-index: 0;
+  margin: 0 0 6px;
+  padding: 0 54px;
+}
+.rd-calendar .rdcal-caption-label {
+  color: var(--ink);
+  font-size: 15px;
+  line-height: 1.3;
+  font-weight: 750;
+  font-family: 'Manrope Variable', sans-serif;
+}
+.rd-calendar .rdcal-nav {
+  display: flex;
+  justify-content: space-between;
+  position: absolute;
+  inset: 0 0 auto;
+  height: 48px;
+  z-index: 2;
+  pointer-events: none;
+}
+.rd-calendar .rdcal-nav-button {
+  min-width: 44px;
+  width: 44px;
+  height: 44px;
+  border-radius: 9px;
+  background: var(--surface-raised);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  pointer-events: auto;
+}
+.rd-calendar .rdcal-nav-button:hover {
+  background: var(--surface-hover);
+}
+.rd-calendar .rdcal-grid {
+  width: 100%;
+  table-layout: fixed;
+  border-collapse: separate;
+  border-spacing: 3px;
+}
+.rd-calendar .rdcal-weekday {
+  height: 32px;
+  width: auto;
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 650;
+  text-align: center;
+  padding: 0;
+}
+.rd-calendar .rdcal-day {
+  padding: 0;
+  width: auto;
+  height: 46px;
+  position: relative;
+}
+.rd-calendar .rdcal-day-button {
+  position: relative;
+  width: 100%;
+  height: 46px;
+  min-width: 0;
+  border-radius: 8px;
+  color: var(--ink);
+  background: transparent;
+  font-size: 14px;
+  font-weight: 600;
+  border: 1px solid transparent;
+}
+.rd-calendar .rdcal-outside .rdcal-day-button {
+  color: var(--muted);
+  font-weight: 400;
+}
+.rd-calendar .rdcal-today .rdcal-day-button {
+  border-color: var(--control);
+}
+.rd-calendar .rdcal-today .rdcal-day-button::after {
+  display: none;
+}
+.rd-calendar .rdcal-day-button:hover {
+  background: var(--surface-hover);
+}
+.rd-calendar .rdcal-selected .rdcal-day-button {
+  border-color: var(--accent-fill);
+  color: var(--accent-ink);
+  background: var(--accent-fill);
+  font-weight: 800;
+}
+.rd-calendar .rdcal-day-button:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 1px;
+  z-index: 1;
+}
+.rd-calendar .rdcal-day.has-event::after {
+  display: none;
+}
+.rd-calendar .rdcal-day.has-event .rdcal-day-button::after {
+  content: '';
+  position: absolute;
+  bottom: 5px;
+  left: 50%;
+  transform: translateX(-50%);
+  height: 5px;
+  width: 5px;
+  border-radius: 50%;
+  background: currentColor;
+}
+.rd-calendar .rdcal-disabled button {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.release-editor .manual-details {
+  border-radius: 10px;
+  background: var(--surface-raised);
+}
+.release-editor .manual-details summary {
+  font-size: 13px;
+  font-weight: 650;
+}
+.release-editor .manual-details p {
+  font-size: 12px;
+}
+.release-editor-actions {
+  position: sticky;
+  bottom: 0;
+  margin: 0 -24px;
+  padding: 12px 24px max(12px, env(safe-area-inset-bottom));
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  z-index: 3;
+  box-shadow: 0 -4px 14px #0001;
+}
+.editor-actions-row {
+  display: grid;
+  grid-template-columns: minmax(104px, 1fr) 1.4fr;
+  gap: 12px;
+}
+.release-editor-actions .inline-error {
+  margin: 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  color: var(--error);
+  font-size: 13px;
+}
+.calendar-panel {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+}
+.calendar-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.calendar-heading h2 {
+  font-family: 'Manrope Variable', sans-serif;
+  font-size: 19px;
+}
+.calendar-heading p,
+.calendar-agenda-header p {
+  font-size: 13px;
+  color: var(--muted);
+  margin: 4px 0 0;
+}
+.calendar-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 22px;
+}
+.calendar-grid-wrap {
+  min-width: 0;
+}
+.rd-calendar-workspace .rdcal-day {
+  height: clamp(46px, 5vw, 68px);
+}
+.rd-calendar-workspace .rdcal-day-button {
+  height: 100%;
+  min-height: 46px;
+  background: var(--surface-raised);
+}
+.rd-calendar-workspace .rdcal-outside .rdcal-day-button {
+  background: transparent;
+}
+.rd-calendar-workspace .rdcal-selected .rdcal-day-button {
+  background: var(--accent-fill);
+}
+.rd-calendar-workspace .has-event:not(.rdcal-selected) .rdcal-day-button {
+  border-color: var(--line);
+}
+.calendar-key {
+  display: flex;
+  gap: 7px;
+  align-items: center;
+  margin: 10px 3px 0;
+  font-size: 12px;
+  color: var(--muted);
+}
+.calendar-key > span {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.calendar-agenda {
+  border-left: 1px solid var(--line);
+  padding-left: 20px;
+  min-width: 0;
+}
+.calendar-agenda-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+  min-width: 0;
+  margin-bottom: 16px;
+}
+.calendar-agenda-header .agenda-kicker {
+  font-size: 10px;
+  color: var(--muted);
+  font-weight: 650;
+  margin: 0;
+}
+.calendar-agenda-header .date-caption {
+  font-family: 'Manrope Variable', sans-serif;
+  font-weight: 800;
+  font-size: 20px;
+  line-height: 1.3;
+  margin: 4px 0 0;
+}
+.calendar-add {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  height: 48px;
+  background: var(--accent-fill);
+  color: var(--accent-ink);
+  border: 0;
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+.agenda-release {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  text-align: left;
+  padding: 12px 0;
+  border-top: 1px solid var(--line);
+  color: var(--ink);
+  min-width: 0;
+  background: transparent;
+}
+.agenda-release:hover {
+  background: var(--surface-hover);
+}
+.agenda-release > svg {
+  color: var(--muted);
+  flex: none;
+}
+.agenda-release-text {
+  display: grid;
+  gap: 5px;
+  flex: 1;
+  min-width: 0;
+}
+.agenda-release-text strong {
+  font-size: 15px;
+  font-weight: 700;
+  overflow-wrap: anywhere;
+}
+.agenda-release-text small {
+  font-size: 12px;
+  color: var(--muted);
+  overflow-wrap: anywhere;
+}
+.agenda-release-text .status-label {
+  grid-column: 1;
+  grid-row: auto;
+  align-self: start;
+  font-size: 12px;
+}
+.agenda-empty {
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  gap: 9px;
+  padding: 15px;
+  border: 1px dashed var(--line);
+  border-radius: 12px;
+  color: var(--muted);
+}
+.agenda-empty strong {
+  font-size: 14px;
+  color: var(--ink);
+}
+.agenda-empty p {
+  font-size: 13px;
+  line-height: 1.45;
+}
+.agenda-empty .secondary {
+  min-height: 44px;
+  font-size: 13px;
+}
+@media (max-width: 740px) {
+  .calendar-content {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 18px;
+  }
+  .calendar-agenda {
+    border-left: 0;
+    border-top: 1px solid var(--line);
+    padding: 17px 0 0;
+  }
+  .calendar-heading {
+    margin-bottom: 12px;
+  }
+}
+@media (max-width: 600px) {
+  .release-sheet {
+    width: 100%;
+    scroll-padding-block: 68px 145px;
+    max-height: calc(100dvh - 16px);
+  }
+  .release-sheet .sheet-inner > header {
+    padding: 8px 14px;
+  }
+  .release-editor {
+    padding: 14px 14px 0;
+    gap: 18px;
+  }
+  .editor-artwork {
+    grid-template-columns: 75px minmax(0, 1fr);
+    padding: 10px;
+    gap: 10px;
+  }
+  .editor-artwork > .cover-large {
+    width: 75px;
+    height: 75px;
+  }
+  .editor-artwork .cover-options {
+    display: grid;
+    grid-template-columns: repeat(3, 48px);
+    gap: 4px;
+  }
+  .editor-artwork-heading span {
+    display: none;
+  }
+  .release-editor .form-grid {
+    gap: 10px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .release-select-trigger {
+    font-size: 14px;
+    padding: 0 8px;
+    gap: 3px;
+  }
+  .release-select-trigger > svg {
+    display: none;
+  }
+  .editor-group {
+    gap: 12px;
+  }
+  .release-editor-actions {
+    margin: 0 -14px;
+    padding: 10px 14px max(12px, env(safe-area-inset-bottom));
+  }
+  .editor-actions-row {
+    gap: 10px;
+  }
+  .calendar-panel {
+    padding: 14px;
+  }
+  .rd-calendar .rdcal-grid {
+    border-spacing: 2px;
+  }
+  .rd-calendar-workspace .rdcal-day-button,
+  .rd-calendar .rdcal-day-button {
+    font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  .editor-artwork {
+    grid-template-columns: 60px minmax(0, 1fr);
+  }
+  .editor-artwork > .cover-large {
+    width: 60px;
+    height: 60px;
+  }
+  .release-editor .form-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .date-picker-panel {
+    padding: 6px;
+  }
+  .calendar-heading h2 {
+    font-size: 17px;
+  }
+  .rd-calendar .rdcal-grid {
+    border-spacing: 1px;
+  }
+}
+
+.rd-calendar
+  .rdcal-day.has-event:not(.rdcal-selected)
+  .rdcal-day-button::after {
+  background: var(--accent);
+}
+
+/* Fit the essential form in one desktop viewport and reduce duplicate art on phones. */
+@media (min-width: 761px) {
+  .release-sheet {
+    width: min(710px, calc(100vw - 32px));
+  }
+  .editor-group:not(.editor-notes) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 14px;
+  }
+  .editor-group:not(.editor-notes) > h3,
+  .editor-group:not(.editor-notes) > .form-grid,
+  .editor-group:not(.editor-notes) > .release-date-field {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 361px) and (max-width: 600px) {
+  .editor-artwork {
+    display: block;
+  }
+  .editor-artwork > .cover-large {
+    display: none;
+  }
+  .editor-artwork .cover-options {
+    display: flex;
+    gap: 4px;
+  }
+}

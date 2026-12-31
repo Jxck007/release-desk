@@ -19,8 +19,8 @@ The production output is static in `dist/`; no server, keys, database or account
 ## Interaction
 
 - Search by title, artist, format or status. One Filter action next to search opens a labeled sheet with format, status, sort, reset and apply.
-- Add or edit a release; delete only after confirmation.
-- Calendar includes an interactive mini-calendar and future date rail.
+- Add or edit a release with labeled controls, a keyboard-accessible select and date picker, and inline validation; delete only after confirmation.
+- Calendar includes a full month picker with planned-release indicators, date-specific agenda, a Today shortcut, and a future date rail.
 - Insights includes status breakdown, due-soon/overdue alerts and manual campaign totals.
 - Mobile-first list with 48px controls, sticky actions and reduced motion. Dark/light preference is stored on the device.
 - Local data stays in browser storage; no encryption or backup is implied. Clearing site data removes it. Storage failures are surfaced.
@@ -29,7 +29,7 @@ The production output is static in `dist/`; no server, keys, database or account
 
 React, TypeScript, Vite, Tailwind CSS, Lucide icons. Design explored using Google Stitch Agent and VoltAgent's Awesome Design MD Spotify/Linear analyses as inspiration; no proprietary logo or fonts copied. The six cover artworks are original SVG and CSS compositions, not copyrighted album art.
 
-**Actual open-source components**: Bklit UI bar chart + its registry dependencies (MIT), Kibo UI Mini Calendar (MIT; adapted imports/button styling), and coss UI Form (MIT; Base UI wrapper). Copyright/license notices are in `licenses/`. Neither external analytics nor paid AI providers are needed.
+**Actual open-source components**: Bklit UI bar chart + its registry dependencies (MIT), coss UI Form, Field, Select and Calendar (MIT; Base UI and DayPicker), replacing the earlier Kibo Mini Calendar (MIT). Copyright/license notices are in `licenses/`. Neither external analytics nor paid AI providers are needed.
 
 AI-assisted prototype development. The studio, artists, releases and metrics are fictional. The implementation is not a hosted multi-user service.
 

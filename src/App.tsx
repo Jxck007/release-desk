@@ -5,6 +5,7 @@ import { calendarClasses } from './components/calendar-style'
 import { parseISO, startOfMonth, isSameMonth, format } from 'date-fns'
 import { Textarea } from './components/ui/textarea'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { flushSync } from 'react-dom'
 import type { FormEvent, ReactNode } from 'react'
 import {
   Activity,
@@ -683,6 +684,27 @@ export default function App() {
       /* optional */
     }
   }, [theme])
+  const themeTransition = useRef<ReturnType<Document['startViewTransition']> | null>(null)
+  function toggleTheme() {
+    if (themeTransition.current) return
+    const nextTheme = theme === 'dark' ? 'light' : 'dark'
+    if (
+      !document.startViewTransition ||
+      window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ) {
+      setTheme(nextTheme)
+      return
+    }
+    const transition = document.startViewTransition(() => {
+      document.documentElement.dataset.theme = nextTheme
+      flushSync(() => setTheme(nextTheme))
+    })
+    themeTransition.current = transition
+    // Never leave the switch locked if the browser skips the animation.
+    void transition.finished.catch(() => undefined).finally(() => {
+      if (themeTransition.current === transition) themeTransition.current = null
+    })
+  }
   const persist = (newRows: Release[]) => {
     setRows(newRows)
     if (initial.error) return
@@ -821,7 +843,7 @@ export default function App() {
             aria-label={
               theme === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'
             }
-            onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+            onClick={toggleTheme}
           >
             {theme === 'dark' ? <Sun size={19} /> : <Moon size={19} />}
           </button>

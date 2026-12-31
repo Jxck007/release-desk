@@ -97,7 +97,9 @@ export function ReleaseDateField({
   useEffect(() => {
     if (!open) return
     const id = requestAnimationFrame(() =>
-      pickerPanel.current?.scrollIntoView({ block: 'center' }),
+      // Align the month header below the editor's sticky header, even when
+      // the complete calendar is taller than the available scroll viewport.
+      pickerPanel.current?.scrollIntoView({ block: 'start', inline: 'nearest' }),
     )
     return () => cancelAnimationFrame(id)
   }, [open])

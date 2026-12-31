@@ -1899,6 +1899,9 @@ section.alert-panel small {
   background: var(--surface-hover);
 }
 .date-picker-panel {
+  /* Keep the calendar's absolutely positioned navigation below the modal's
+     sticky header/footer while the entire picker moves with the form. */
+  isolation: isolate;
   min-width: 0;
   border: 1px solid var(--line);
   border-radius: 12px;
@@ -2392,5 +2395,22 @@ section.alert-panel small {
   .editor-artwork .cover-options {
     display: flex;
     gap: 4px;
+  }
+}
+
+/* A theme switch is a color crossfade, never a layout/page transition. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 220ms;
+    animation-timing-function: ease-in-out;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(root),
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 0ms !important;
   }
 }

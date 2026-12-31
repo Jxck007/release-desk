@@ -1,4 +1,8 @@
 import { Input } from './components/ui/input'
+import { ReleaseDateField, ReleaseSelect } from './components/ReleaseControls'
+import { Calendar } from './vendor/coss-calendar'
+import { calendarClasses } from './components/calendar-style'
+import { parseISO, startOfMonth, isSameMonth, format } from 'date-fns'
 import { Textarea } from './components/ui/textarea'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import type { FormEvent, ReactNode } from 'react'
@@ -24,12 +28,6 @@ import {
   X,
 } from 'lucide-react'
 import { Form } from './vendor/coss-form'
-import {
-  MiniCalendar,
-  MiniCalendarDay,
-  MiniCalendarDays,
-  MiniCalendarNavigation,
-} from './vendor/kibo-mini-calendar'
 import { BarChart } from './charts/bar-chart'
 import { Bar } from './charts/bar'
 import { PieChart } from './charts/pie-chart'
@@ -49,7 +47,7 @@ import {
   todayISO,
   validDate,
 } from './model'
-import type { Filters, MediaType, Release, Status } from './model'
+import type { Filters, Release, Status } from './model'
 
 type Page = 'releases' | 'calendar' | 'insights'
 type Modal = 'filter' | 'release' | 'delete' | null
@@ -60,6 +58,8 @@ const short = (s: string) =>
     day: 'numeric',
     timeZone: 'UTC',
   }).format(new Date(s + 'T12:00:00Z'))
+const invalidMetric = (value: number | null) =>
+  value !== null && (!Number.isSafeInteger(value) || value < 0)
 const statClass = (s: Status) => s.toLowerCase().replace(/ /g, '-')
 const statusColors = [
   'var(--draft)',
@@ -402,64 +402,148 @@ function ScheduleRail({
     </section>
   )
 }
-function KiboCalendar({
+function ReleaseCalendar({
   rows,
   open,
+  add,
 }: {
   rows: Release[]
   open: (r: Release) => void
+  add: (date: string) => void
 }) {
   const [date, setDate] = useState<Date>(() => new Date())
+  const [month, setMonth] = useState<Date>(() => startOfMonth(new Date()))
   const iso = todayISO(date)
-  const matches = rows.filter((r) => r.date === iso)
+  const eventsByDate = useMemo(() => {
+    const index = new Map<string, Release[]>()
+    for (const r of rows) index.set(r.date, [...(index.get(r.date) ?? []), r])
+    return index
+  }, [rows])
+  const eventDays = useMemo(
+    () => Array.from(eventsByDate.keys(), (day) => parseISO(day)),
+    [eventsByDate],
+  )
+  const matches = eventsByDate.get(iso) ?? []
+  const inMonth = rows.filter((r) =>
+    isSameMonth(parseISO(r.date), month),
+  ).length
   return (
-    <section className="calendar-panel">
-      <div className="section-heading">
-        <h2>Browse dates</h2>
-        <span>Choose a day</span>
-      </div>
-      <MiniCalendar
-        defaultStartDate={date}
-        onStartDateChange={(d) => d && setDate(d)}
-        value={date}
-        onValueChange={(d) => d && setDate(d)}
-        days={5}
-        className="mini-calendar"
-      >
-        <MiniCalendarNavigation
-          direction="prev"
-          aria-label="Previous five days"
-        />
-        <MiniCalendarDays>
-          {(d) => (
-            <MiniCalendarDay
-              key={todayISO(d)}
-              date={d}
-              className={
-                rows.some((r) => r.date === todayISO(d)) ? 'has-event' : ''
-              }
-              aria-label={
-                formatDate(todayISO(d)) +
-                (rows.some((r) => r.date === todayISO(d))
-                  ? ', releases planned'
-                  : '')
-              }
-              aria-pressed={todayISO(d) === iso}
-            />
+    <section className="calendar-panel" aria-label="Release calendar">
+      <header className="calendar-heading">
+        <div>
+          <h2>Release calendar</h2>
+          <p>
+            {inMonth} {inMonth === 1 ? 'release' : 'releases'} in{' '}
+            {format(month, 'MMMM')}
+          </p>
+        </div>
+        <button
+          className="secondary calendar-today"
+          onClick={() => {
+            const today = new Date()
+            setDate(today)
+            setMonth(startOfMonth(today))
+          }}
+        >
+          Today
+        </button>
+      </header>
+      <div className="calendar-content">
+        <div className="calendar-grid-wrap">
+          <Calendar
+            mode="single"
+            required
+            fixedWeeks
+            showOutsideDays
+            month={month}
+            selected={date}
+            onMonthChange={(next) => {
+              setMonth(next)
+              setDate((current) =>
+                isSameMonth(next, current) ? current : startOfMonth(next),
+              )
+            }}
+            onSelect={setDate}
+            className="rd-calendar rd-calendar-workspace"
+            classNames={calendarClasses}
+            modifiers={{ hasEvent: eventDays }}
+            modifiersClassNames={{ hasEvent: 'has-event' }}
+            labels={{
+              labelPrevious: () => 'Previous month',
+              labelNext: () => 'Next month',
+              labelDayButton: (day, modifiers) => {
+                const count = eventsByDate.get(todayISO(day))?.length ?? 0
+                return (
+                  format(day, 'EEEE, MMMM d, yyyy') +
+                  (modifiers.today ? ', today' : '') +
+                  (modifiers.selected ? ', selected' : '') +
+                  (count
+                    ? ', ' + count + (count === 1 ? ' release' : ' releases')
+                    : '')
+                )
+              },
+            }}
+          />
+          <div className="calendar-key">
+            <span /> Release planned
+          </div>
+        </div>
+        <div className="calendar-agenda">
+          <div className="calendar-agenda-header">
+            <div>
+              <p className="agenda-kicker">Selected day</p>
+              <h3 className="date-caption" aria-live="polite">
+                {format(date, 'EEEE, MMM d')}
+              </h3>
+              <p>
+                {matches.length} {matches.length === 1 ? 'release' : 'releases'}
+              </p>
+            </div>
+            <button
+              type="button"
+              className="calendar-add"
+              aria-label={'Add release on ' + formatDate(iso)}
+              onClick={() => add(iso)}
+            >
+              <Plus size={18} aria-hidden="true" />
+            </button>
+          </div>
+          {matches.length ? (
+            <div className="agenda-releases">
+              {matches.map((r) => (
+                <button
+                  key={r.id}
+                  className="agenda-release"
+                  onClick={() => open(r)}
+                >
+                  <Cover n={r.cover} />
+                  <span className="agenda-release-text">
+                    <strong>{r.title}</strong>
+                    <small>
+                      {r.artist ? r.artist + ' · ' + r.type : r.type}
+                    </small>
+                    <StatusLabel status={r.status} />
+                  </span>
+                  <ChevronRight size={16} aria-hidden="true" />
+                </button>
+              ))}
+            </div>
+          ) : (
+            <div className="agenda-empty">
+              <CalendarDays size={26} aria-hidden="true" />
+              <strong>No releases on this date</strong>
+              <p>Choose another day or plan a release.</p>
+              <button
+                type="button"
+                className="secondary"
+                onClick={() => add(iso)}
+              >
+                Add release
+              </button>
+            </div>
           )}
-        </MiniCalendarDays>
-        <MiniCalendarNavigation direction="next" aria-label="Next five days" />
-      </MiniCalendar>
-      <p key={iso} aria-live="polite" className="date-caption">
-        {formatDate(iso)}
-      </p>
-      {matches.length ? (
-        matches.map((r) => (
-          <ReleaseRow key={r.id} release={r} open={() => open(r)} />
-        ))
-      ) : (
-        <p className="quiet-empty">No releases on this date.</p>
-      )}
+        </div>
+      </div>
     </section>
   )
 }
@@ -564,6 +648,7 @@ export default function App() {
     [modal, setModal] = useState<Modal>(null),
     [selected, setSelected] = useState<Release>(blankRelease),
     [formError, setFormError] = useState(''),
+    [showValidation, setShowValidation] = useState(false),
     [message, setMessage] = useState(''),
     [showChart, setShowChart] = useState(false),
     [showSchedule, setShowSchedule] = useState(false)
@@ -615,8 +700,9 @@ export default function App() {
     const t = window.setTimeout(() => setMessage(''), 4500)
     return () => clearTimeout(t)
   }, [message])
-  function open(r?: Release) {
-    setSelected(r ? { ...r } : blankRelease())
+  function open(r?: Release, date?: string) {
+    setSelected(r ? { ...r } : { ...blankRelease(), ...(date ? { date } : {}) })
+    setShowValidation(false)
     setFormError('')
     setModal('release')
   }
@@ -626,6 +712,7 @@ export default function App() {
   }
   function close() {
     setModal(null)
+    setShowValidation(false)
     setFormError('')
   }
   function save(e: FormEvent<HTMLFormElement>) {
@@ -635,21 +722,25 @@ export default function App() {
       title: selected.title.trim(),
       artist: selected.artist.trim(),
     }
-    if (!clean.title || !validDate(clean.date)) {
-      setFormError('Enter a release title and a valid date.')
-      return
-    }
-    if (
-      [clean.views, clean.clicks].some(
-        (x) => x !== null && (!Number.isSafeInteger(x) || x < 0),
-      )
-    ) {
-      setFormError('Metrics must be non-negative whole numbers.')
+    const invalid = !clean.title
+      ? 'title'
+      : !validDate(clean.date)
+        ? 'date'
+        : (['views', 'clicks'] as const).find((k) => invalidMetric(clean[k]))
+    if (invalid) {
+      setShowValidation(true)
+      setFormError('Review the highlighted fields before saving.')
+      const field = e.currentTarget.elements.namedItem(invalid)
+      if (field instanceof HTMLElement) {
+        const details = field.closest('details')
+        if (details) details.open = true
+        field.focus()
+      }
       return
     }
     const r = { ...clean, id: clean.id || crypto.randomUUID() }
     persist(clean.id ? rows.map((x) => (x.id === r.id ? r : x)) : [...rows, r])
-    if (!clean.id) {
+    if (!clean.id && page !== 'calendar') {
       clear()
       setPage('releases')
     }
@@ -944,7 +1035,11 @@ export default function App() {
           )}
           {page === 'calendar' && (
             <>
-              <KiboCalendar rows={rows} open={open} />
+              <ReleaseCalendar
+                rows={rows}
+                open={open}
+                add={(date) => open(undefined, date)}
+              />
               <ScheduleRail rows={rows} select={open} />
             </>
           )}
@@ -1094,13 +1189,20 @@ export default function App() {
           onClose={close}
           kind="release-sheet"
         >
-          <Form className="sheet-form" onSubmit={save}>
-            <div className="edit-cover">
+          <Form
+            className="sheet-form release-editor"
+            onSubmit={save}
+            noValidate
+          >
+            <section className="editor-artwork" aria-label="Cover artwork">
               <Cover n={selected.cover} large />
               <div>
-                <span>
-                  {selected.sample ? 'Sample artwork' : 'Cover artwork'}
-                </span>
+                <div className="editor-artwork-heading">
+                  <strong>
+                    {selected.sample ? 'Sample artwork' : 'Cover artwork'}
+                  </strong>
+                  <span>Choose a sleeve</span>
+                </div>
                 <div className="cover-options">
                   {Array.from({ length: 6 }, (_, n) => (
                     <button
@@ -1112,144 +1214,189 @@ export default function App() {
                       onClick={() => setSelected((p) => ({ ...p, cover: n }))}
                     >
                       <Cover n={n} />
+                      {selected.cover === n && (
+                        <Check
+                          className="cover-check"
+                          size={14}
+                          aria-hidden="true"
+                        />
+                      )}
                     </button>
                   ))}
                 </div>
               </div>
-            </div>
-            <label className="field">
-              Release title
-              <Input
-                required
-                maxLength={75}
-                value={selected.title}
-                onChange={(e) =>
-                  setSelected((p) => ({ ...p, title: e.target.value }))
-                }
-                placeholder="Name your release"
-              />
-            </label>
-            <label className="field">
-              Artist or director
-              <Input
-                maxLength={60}
-                value={selected.artist}
-                onChange={(e) =>
-                  setSelected((p) => ({ ...p, artist: e.target.value }))
-                }
-                placeholder="Optional"
-              />
-            </label>
-            <div className="form-grid">
-              <label className="field">
-                Media type
-                <select
-                  value={selected.type}
-                  onChange={(e) =>
-                    setSelected((p) => ({
-                      ...p,
-                      type: e.target.value as MediaType,
-                    }))
+            </section>
+            <section className="editor-group" aria-labelledby="editor-details">
+              <h3 id="editor-details">Release details</h3>
+              <div className="field">
+                <label htmlFor="release-title" className="release-field-label">
+                  Release title <span aria-hidden="true">*</span>
+                </label>
+                <Input
+                  id="release-title"
+                  name="title"
+                  required
+                  maxLength={75}
+                  value={selected.title}
+                  aria-invalid={
+                    (showValidation && !selected.title.trim()) || undefined
                   }
-                >
-                  {TYPES.map((t) => (
-                    <option key={t}>{t}</option>
-                  ))}
-                </select>
-              </label>
-              <label className="field">
-                Status
-                <select
-                  value={selected.status}
-                  onChange={(e) =>
-                    setSelected((p) => ({
-                      ...p,
-                      status: e.target.value as Status,
-                    }))
+                  aria-describedby={
+                    showValidation && !selected.title.trim()
+                      ? 'title-error'
+                      : undefined
                   }
-                >
-                  {STATUSES.map((s) => (
-                    <option key={s}>{s}</option>
-                  ))}
-                </select>
-              </label>
-            </div>
-            <label className="field">
-              Release date
-              <Input
-                required
-                type="date"
-                value={selected.date}
-                onChange={(e) =>
-                  setSelected((p) => ({ ...p, date: e.target.value }))
-                }
-              />
-            </label>
-            <label className="field">
-              Release and marketing notes
-              <Textarea
-                maxLength={500}
-                rows={3}
-                placeholder="What needs to be done?"
-                value={selected.notes}
-                onChange={(e) =>
-                  setSelected((p) => ({ ...p, notes: e.target.value }))
-                }
-              />
-            </label>
-            <details className="manual-details">
-              <summary>Optional manual campaign metrics</summary>
-              <p>
-                {selected.sample
-                  ? 'Example metrics are not counted in real totals.'
-                  : 'Enter figures yourself; no live platform analytics.'}
-              </p>
-              <div className="form-grid">
-                {(['views', 'clicks'] as const).map((k) => (
-                  <label className="field" key={k}>
-                    {k === 'views' ? 'Views' : 'Clicks'}
-                    <Input
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={selected[k] ?? ''}
-                      onChange={(e) =>
-                        setSelected((p) => ({
-                          ...p,
-                          [k]:
-                            e.target.value === ''
-                              ? null
-                              : Number(e.target.value),
-                        }))
-                      }
-                    />
-                  </label>
-                ))}
+                  onChange={(e) =>
+                    setSelected((p) => ({ ...p, title: e.target.value }))
+                  }
+                  placeholder="Name your release"
+                />
+                {showValidation && !selected.title.trim() && (
+                  <p className="field-error" id="title-error">
+                    Enter a release title.
+                  </p>
+                )}
               </div>
-            </details>
-            {formError && (
-              <p role="alert" className="inline-error">
-                {formError}
-              </p>
-            )}
-            <div className="sheet-actions">
-              {selected.id ? (
-                <button
-                  type="button"
-                  className="danger-text"
-                  onClick={() => setModal('delete')}
-                >
-                  <Trash2 size={17} />
-                  Delete
+              <label className="field">
+                <span className="release-field-label">
+                  Artist or director{' '}
+                  <span className="optional" aria-hidden="true">
+                    Optional
+                  </span>
+                </span>
+                <Input
+                  maxLength={60}
+                  name="artist"
+                  value={selected.artist}
+                  onChange={(e) =>
+                    setSelected((p) => ({ ...p, artist: e.target.value }))
+                  }
+                  placeholder="Artist or director name"
+                />
+              </label>
+              <div className="form-grid">
+                <ReleaseSelect
+                  label="Media type"
+                  name="mediaType"
+                  value={selected.type}
+                  options={TYPES}
+                  icons={{ Song: Music2, 'Short film': Film }}
+                  onChange={(type) => setSelected((p) => ({ ...p, type }))}
+                />
+                <ReleaseSelect
+                  label="Status"
+                  name="status"
+                  value={selected.status}
+                  options={STATUSES}
+                  onChange={(status) => setSelected((p) => ({ ...p, status }))}
+                />
+              </div>
+              <ReleaseDateField
+                value={selected.date}
+                invalid={showValidation && !validDate(selected.date)}
+                onChange={(date) => setSelected((p) => ({ ...p, date }))}
+              />
+            </section>
+            <section
+              className="editor-group editor-notes"
+              aria-labelledby="editor-planning"
+            >
+              <h3 id="editor-planning">Planning</h3>
+              <label className="field">
+                <span className="release-field-label">
+                  Release and marketing notes{' '}
+                  <span className="optional" aria-hidden="true">
+                    Optional
+                  </span>
+                </span>
+                <Textarea
+                  name="notes"
+                  maxLength={500}
+                  rows={3}
+                  placeholder="What needs to be done?"
+                  value={selected.notes}
+                  onChange={(e) =>
+                    setSelected((p) => ({ ...p, notes: e.target.value }))
+                  }
+                />
+              </label>
+              <details className="manual-details">
+                <summary>Optional manual campaign metrics</summary>
+                <p>
+                  {selected.sample
+                    ? 'Example metrics are not counted in real totals.'
+                    : 'Enter figures yourself; no live platform analytics.'}
+                </p>
+                <div className="form-grid">
+                  {(['views', 'clicks'] as const).map((k) => (
+                    <div className="field" key={k}>
+                      <label htmlFor={'metric-' + k}>
+                        {k === 'views' ? 'Views' : 'Clicks'}
+                      </label>
+                      <Input
+                        id={'metric-' + k}
+                        name={k}
+                        type="number"
+                        min="0"
+                        step="1"
+                        value={selected[k] ?? ''}
+                        aria-invalid={
+                          (showValidation && invalidMetric(selected[k])) ||
+                          undefined
+                        }
+                        aria-describedby={
+                          showValidation && invalidMetric(selected[k])
+                            ? k + '-error'
+                            : undefined
+                        }
+                        onChange={(e) =>
+                          setSelected((p) => ({
+                            ...p,
+                            [k]:
+                              e.target.value === ''
+                                ? null
+                                : Number(e.target.value),
+                          }))
+                        }
+                      />
+                      {showValidation && invalidMetric(selected[k]) && (
+                        <p className="field-error" id={k + '-error'}>
+                          Use a non-negative whole number.
+                        </p>
+                      )}
+                    </div>
+                  ))}
+                </div>
+              </details>
+            </section>
+            <div className="sheet-actions release-editor-actions">
+              {formError &&
+                (!selected.title.trim() ||
+                  !validDate(selected.date) ||
+                  invalidMetric(selected.views) ||
+                  invalidMetric(selected.clicks)) && (
+                  <p role="alert" className="inline-error">
+                    {formError}
+                  </p>
+                )}
+              <div className="editor-actions-row">
+                {selected.id ? (
+                  <button
+                    type="button"
+                    className="danger-text"
+                    onClick={() => setModal('delete')}
+                  >
+                    <Trash2 size={17} /> Delete
+                  </button>
+                ) : (
+                  <button type="button" className="secondary" onClick={close}>
+                    Cancel
+                  </button>
+                )}
+                <button className="primary" type="submit">
+                  <Check size={18} aria-hidden="true" /> Save release
                 </button>
-              ) : (
-                <button type="button" className="secondary" onClick={close}>
-                  Cancel
-                </button>
-              )}
-              <button className="primary" type="submit">
-                Save release
-              </button>
+              </div>
             </div>
           </Form>
         </Sheet>
